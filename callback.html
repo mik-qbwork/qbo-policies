@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Finishing QuickBooks connection - QuickBooks MCP Server for Claude Desktop</title>
+<style>body{font-family:system-ui,sans-serif;max-width:42rem;margin:2rem auto;padding:0 1rem;line-height:1.6;color:#222}code{background:#f3f3f3;padding:0 .25rem;border-radius:3px}</style></head>
+<body>
+<h1>Finishing the QuickBooks connection…</h1>
+<p id="status">Passing Intuit's response to the app running on this computer.</p>
+<noscript><p><strong>JavaScript is turned off</strong>, so this page cannot finish the connection. Turn it on and connect again.</p></noscript>
+<p>If nothing happens after a few seconds, make sure the app's sign-in is running on this computer (<code>npm run auth</code>) and connect again. Sign-in links expire after a few minutes. See <a href="connect.html">Connecting or reconnecting QuickBooks</a>.</p>
+<p>No information is stored by this page. It only forwards Intuit's one-time sign-in response to the app on your own computer.</p>
+<script>
+(function () {
+  // Where the app on this computer listens for the sign-in result.
+  // Must match QBO_LOCAL_CALLBACK in the app's .env (default port 3000).
+  var LOCAL_CALLBACK = 'http://localhost:3000/callback';
+  // Forward only the parameters Intuit's OAuth response uses.
+  var ALLOWED = ['code', 'state', 'realmId', 'error', 'error_description'];
+
+  var incoming = new URLSearchParams(window.location.search);
+  var outgoing = new URLSearchParams();
+  ALLOWED.forEach(function (name) {
+    var value = incoming.get(name);
+    if (value !== null) outgoing.set(name, value);
+  });
+
+  var status = document.getElementById('status');
+  if (!outgoing.has('state') || !(outgoing.has('code') || outgoing.has('error'))) {
+    status.textContent = 'This page only finishes a QuickBooks sign-in started from the app. There is nothing to do here.';
+    return;
+  }
+
+  // Remove the one-time code from this page's address and browser history, then hand off.
+  history.replaceState(null, '', window.location.pathname);
+  window.location.replace(LOCAL_CALLBACK + '?' + outgoing.toString());
+})();
+</script>
+</body></html>
